@@ -30,3 +30,21 @@ const db = graph.init({
 }, true); // test mode inserts 1 record into the kv table: awesomenessTest at current time
 
 ```
+
+## Atomic updates to an existing key
+
+```js
+import graph from '@awesomeness-js/graph-postgres';
+
+const updated = await graph.kv.atomicUpdate('inventory:book', (item) => {
+
+    if (item.stock < 1) return undefined;
+
+    return { ...item, stock: item.stock - 1 };
+
+});
+```
+
+PostgreSQL locks the row while the callback runs. Concurrent updates to the same key see the latest committed value. Return a complete JSON value to replace the record, or `undefined` to leave it unchanged. A missing key skips the callback and is never created. Both skipped cases resolve to `undefined`. Throwing rolls back the transaction.
+
+Keep the callback short and avoid network calls or nested database operations while the row is locked. Use this helper for all read-modify-write operations on the key. An unconditional `kv.set` can still overwrite a previous change.
