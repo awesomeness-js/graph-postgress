@@ -28,6 +28,7 @@ import type _utils_pool from './utils/pool';
 import type _utils_removeIndex from './utils/removeIndex';
 import type _vertex_add from './vertex/add';
 import type _vertex_addMultiple from './vertex/addMultiple';
+import type _vertex_atomicUpdate from './vertex/atomicUpdate';
 import type _vertex_delete from './vertex/delete';
 import type _vertex_deleteMultiple from './vertex/deleteMultiple';
 import type _vertex_get from './vertex/get';
@@ -72,6 +73,7 @@ export declare const utils: {
 export declare const vertex: {
 	add: typeof _vertex_add;
 	addMultiple: typeof _vertex_addMultiple;
+	atomicUpdate: typeof _vertex_atomicUpdate;
 	delete: typeof _vertex_delete;
 	deleteMultiple: typeof _vertex_deleteMultiple;
 	get: typeof _vertex_get;
@@ -340,6 +342,16 @@ declare const _default: {
 		 * @throws {Object} - Throws an error if a vertex type is invalid or if the database insertion fails.
 		 */
 		addMultiple: typeof _vertex_addMultiple,
+		/**
+		 * Lock an existing vertex and update one top-level JSON property.
+		 * Missing properties are passed as undefined. Return undefined to skip the write.
+		 * @template T
+		 * @param {string} id - Existing vertex UUID.
+		 * @param {string} property - Literal property name other than id or type.
+		 * @param {(current: T | undefined) => T | undefined | Promise<T | undefined>} update - Compute the next value.
+		 * @returns {Promise<T | undefined>} Stored property value, or undefined for a missing vertex or skipped write.
+		 */
+		atomicUpdate: typeof _vertex_atomicUpdate,
 		/**
 		 * Deletes a single vertex by its ID.
 		 *

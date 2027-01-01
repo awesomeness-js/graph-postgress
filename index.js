@@ -28,6 +28,7 @@ import _utils_pool from './src/utils/pool.js';
 import _utils_removeIndex from './src/utils/removeIndex.js';
 import _vertex_add from './src/vertex/add.js';
 import _vertex_addMultiple from './src/vertex/addMultiple.js';
+import _vertex_atomicUpdate from './src/vertex/atomicUpdate.js';
 import _vertex_delete from './src/vertex/delete.js';
 import _vertex_deleteMultiple from './src/vertex/deleteMultiple.js';
 import _vertex_get from './src/vertex/get.js';
@@ -72,6 +73,7 @@ export const utils = {
 export const vertex = {
 	add: _vertex_add,
 	addMultiple: _vertex_addMultiple,
+	atomicUpdate: _vertex_atomicUpdate,
 	delete: _vertex_delete,
 	deleteMultiple: _vertex_deleteMultiple,
 	get: _vertex_get,
@@ -340,6 +342,16 @@ export default {
 		 * @throws {Object} - Throws an error if a vertex type is invalid or if the database insertion fails.
 		 */
 		addMultiple: _vertex_addMultiple,
+		/**
+		 * Lock an existing vertex and update one top-level JSON property.
+		 * Missing properties are passed as undefined. Return undefined to skip the write.
+		 * @template T
+		 * @param {string} id - Existing vertex UUID.
+		 * @param {string} property - Literal property name other than id or type.
+		 * @param {(current: T | undefined) => T | undefined | Promise<T | undefined>} update - Compute the next value.
+		 * @returns {Promise<T | undefined>} Stored property value, or undefined for a missing vertex or skipped write.
+		 */
+		atomicUpdate: _vertex_atomicUpdate,
 		/**
 		 * Deletes a single vertex by its ID.
 		 *

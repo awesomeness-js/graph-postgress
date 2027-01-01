@@ -48,3 +48,13 @@ const updated = await graph.kv.atomicUpdate('inventory:book', (item) => {
 PostgreSQL locks the row while the callback runs. Concurrent updates to the same key see the latest committed value. Return a complete JSON value to replace the record, or `undefined` to leave it unchanged. A missing key skips the callback and is never created. Both skipped cases resolve to `undefined`. Throwing rolls back the transaction.
 
 Keep the callback short and avoid network calls or nested database operations while the row is locked. Use this helper for all read-modify-write operations on the key. An unconditional `kv.set` can still overwrite a previous change.
+
+## Atomic updates to a vertex property
+
+```js
+const stock = await graph.vertex.atomicUpdate(id, 'stock', (current = 0) => current + 1);
+```
+
+The callback receives the current property value, including JSON `null`, or `undefined` if the property is absent. It returns the new value. The operation resolves to the stored property value and preserves the rest of the vertex. Property names are literal top-level keys. You cannot update `id` or `type`.
+
+A missing vertex skips the callback. Returning `undefined` skips the write. Both cases resolve to `undefined`. The lock covers the entire vertex until the transaction ends, so keep callbacks short and avoid nested database calls. A full replacement via `vertex.update` can still overwrite a prior change.

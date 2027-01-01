@@ -1,3 +1,4 @@
+export function withTransaction(run: any): Promise<any>;
 declare namespace _default {
     export { createPool };
     export { closePool };
