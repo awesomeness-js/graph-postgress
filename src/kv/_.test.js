@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto';
+import atomicUpdate from './atomicUpdate.js';
+import get from './get.js';
 import { describe, it, expect } from 'vitest';
 
 import add from './add.js';
@@ -133,5 +136,70 @@ describe('add', async () => {
 
 	});
 
+
+});
+
+describe('atomicUpdate', () => {
+
+	it('serializes concurrent updates without losing unrelated fields', async () => {
+
+		const key = randomUUID();
+
+		await add(key, {
+			count: 0,
+			label: 'books'
+		});
+
+		try {
+
+			const results = await Promise.all(Array.from({ length: 12 }, () => atomicUpdate(key, (item) => {
+
+				return {
+					...item,
+					count: item.count + 1
+				};
+
+			})));
+
+			expect(results.map((item) => item.count).sort((a, b) => a - b)).toEqual(Array.from({ length: 12 }, (_, i) => i + 1));
+			expect(await get(key)).toEqual({
+				count: 12,
+				label: 'books'
+			});
+
+		} finally {
+
+			await deleteOne(key);
+
+		}
+
+	});
+
+	it('skips missing keys and declined writes, and releases the lock after an error', async () => {
+
+		const key = randomUUID();
+
+		expect(await atomicUpdate(key, () => 1)).toBeUndefined();
+		expect(await get(key)).toBeUndefined();
+		await add(key, 10);
+
+		try {
+
+			expect(await atomicUpdate(key, () => undefined)).toBeUndefined();
+			await expect(atomicUpdate(key, () => {
+
+				throw new Error('cancelled');
+
+			})).rejects.toThrow('cancelled');
+			expect(await atomicUpdate(key, (value) => value - 1)).toBe(9);
+			expect(await get(key)).toBe(9);
+
+		} finally {
+
+			await deleteOne(key);
+
+		}
+
+	});
 
 });

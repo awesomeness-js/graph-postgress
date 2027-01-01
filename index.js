@@ -13,6 +13,7 @@ import _edge_getMultiple from './src/edge/getMultiple.js';
 import _edge_search from './src/edge/search.js';
 import _kv_add from './src/kv/add.js';
 import _kv_addMultiple from './src/kv/addMultiple.js';
+import _kv_atomicUpdate from './src/kv/atomicUpdate.js';
 import _kv_delete from './src/kv/delete.js';
 import _kv_deleteMultiple from './src/kv/deleteMultiple.js';
 import _kv_get from './src/kv/get.js';
@@ -50,6 +51,7 @@ export const edge = {
 export const kv = {
 	add: _kv_add,
 	addMultiple: _kv_addMultiple,
+	atomicUpdate: _kv_atomicUpdate,
 	delete: _kv_delete,
 	deleteMultiple: _kv_deleteMultiple,
 	get: _kv_get,
@@ -195,6 +197,15 @@ export default {
 		 * @throws {Object} - Throws an error if a key is invalid or if the database insertion fails.
 		 */
 		addMultiple: _kv_addMultiple,
+		/**
+		 * Lock an existing key and replace its JSON value in one transaction.
+		 * Keep the callback short. Return undefined to skip the write.
+		 * @template T
+		 * @param {string} key - Existing key to update.
+		 * @param {(current: T) => T | undefined | Promise<T | undefined>} update - Compute the next value.
+		 * @returns {Promise<T | undefined>} Stored value, or undefined for a missing key or skipped write.
+		 */
+		atomicUpdate: _kv_atomicUpdate,
 		/**
 		 * Deletes a key-value pair from the store.
 		 *
