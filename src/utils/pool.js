@@ -9,6 +9,7 @@ let isPoolEnded = false;
 function createNewPool() {
 
 	const nextPool = new Pool(settings);
+
 	nextPool.on('error', async (err) => {
 
 		console.error('Unexpected error on idle client', err);
@@ -28,6 +29,42 @@ function createPool() {
 	if (!pool || isPoolEnded) return createNewPool();
 
 	return pool;
+
+}
+
+export async function withTransaction(run) {
+
+	const client = await createPool().connect();
+	let discard = false;
+
+	try {
+
+		await client.query('BEGIN');
+		const result = await run(client);
+
+		await client.query('COMMIT');
+
+		return result;
+
+	} catch (error) {
+
+		try {
+
+			await client.query('ROLLBACK');
+
+		} catch {
+
+			discard = true;
+
+		}
+
+		throw error;
+
+	} finally {
+
+		client.release(discard);
+
+	}
 
 }
 
@@ -62,6 +99,7 @@ async function closePool(targetPool = pool) {
 function resetPool() {
 
 	const currentPool = pool;
+
 	pool = undefined;
 	isPoolEnded = false;
 
